@@ -1,0 +1,78 @@
+<%- include('partials/header') %>
+
+<section class="auth-section">
+
+  <div class="auth-card animate-card">
+
+    <h2>Welcome Back 👋</h2>
+    <p class="auth-sub">Login to continue shopping 📚</p>
+
+    <% if (typeof error !== "undefined" && error) { %>
+      <div class="alert error"><%= error %></div>
+    <% } %>
+
+    <% if (typeof success !== "undefined" && success) { %>
+      <div class="alert success"><%= success %></div>
+    <% } %>
+
+    <form action="/auth/login" method="POST" id="loginForm" class="auth-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input 
+          type="email" 
+          name="email" 
+          placeholder="Enter your email"
+          required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+
+        <div class="password-box">
+          <input 
+            type="password" 
+            name="password" 
+            id="password"
+            placeholder="Enter your password"
+            required>
+          <span id="togglePassword" class="toggle-eye">👁</span>
+        </div>
+      </div>
+
+      <div class="auth-options">
+        <a href="/auth/forgot-password" class="forgot-link">
+          Forgot Password?
+        </a>
+      </div>
+
+      <button type="submit" class="auth-btn">
+        Login
+      </button>
+
+    </form>
+
+    <p class="auth-switch">
+      Don’t have an account?
+      <a href="/auth/register">Register here</a>
+    </p>
+
+  </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const toggle = document.getElementById("togglePassword");
+  const password = document.getElementById("password");
+
+  if(toggle && password){
+    toggle.addEventListener("click", function(){
+      password.type = password.type === "password" ? "text" : "password";
+      toggle.textContent = password.type === "password" ? "👁" : "🙈";
+    });
+  }
+
+});
+</script>
+
+<%- include('partials/footer') %>

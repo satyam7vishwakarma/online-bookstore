@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+
+<h2 style="text-align:center">🚚 Live Delivery Tracking</h2>
+
+<div id="map" style="height:500px;"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script>
+
+const map = L.map('map').setView([19.0760, 72.8777], 13); 
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+.addTo(map);
+
+let marker = L.marker([19.0760, 72.8777]).addTo(map);
+
+let lat = 19.0760;
+let lng = 72.8777;
+
+
+setInterval(() => {
+
+  lat += 0.001;
+  lng += 0.001;
+
+  marker.setLatLng([lat, lng]);
+
+}, 3000);
+
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+
+<section class="contact-section">
+
+  <div class="contact-container">
+
+    <h1>📩 Contact Us</h1>
+
+    <p class="contact-intro">
+      Have questions or need assistance? We’re here to help!
+      Reach out to us using the details below or send us a message.
+    </p>
+
+    <div class="contact-wrapper">
+
+      <!-- ================= LEFT INFO ================= -->
+      <div class="contact-info">
+
+        <div class="info-box">
+          <h3>📧 Email</h3>
+          <p>support@onlinebookstore.com</p>
+        </div>
+
+        <div class="info-box">
+          <h3>📞 Phone</h3>
+          <p>+91 7991368519</p>
+        </div>
+
+        <div class="info-box">
+          <h3>📍 Address</h3>
+          <p>Mumbai, India</p>
+        </div>
+
+      </div>
+
+      <!-- ================= RIGHT FORM ================= -->
+      <div class="contact-form">
+
+        <form action="/contact/send" method="POST">
+
+          <input 
+            type="text" 
+            name="name" 
+            placeholder="Your Name" 
+            required>
+
+          <input 
+            type="email" 
+            name="email" 
+            placeholder="Your Email" 
+            required>
+
+          <textarea 
+            name="message" 
+            placeholder="Your Message" 
+            required></textarea>
+
+          <button type="submit" class="contact-btn">
+            Send Message
+          </button>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

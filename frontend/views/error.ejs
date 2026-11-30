@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+
+<section class="error-section">
+
+  <div class="error-container">
+
+    <h1 class="error-code">⚠ 500</h1>
+
+    <h2>Server Error</h2>
+
+    <p class="error-message">
+      <%= typeof message !== "undefined" && message 
+            ? message 
+            : "Something went wrong. Please try again later." %>
+    </p>
+
+    <div class="error-actions">
+      <a href="/" class="btn-home">🏠 Go to Home</a>
+      <a href="javascript:history.back()" class="btn-back">
+        ⬅ Go Back
+      </a>
+    </div>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

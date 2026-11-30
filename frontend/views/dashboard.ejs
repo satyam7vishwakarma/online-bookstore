@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+
+<section class="dashboard-section">
+
+  <div class="dashboard-container">
+
+    <h2 class="dashboard-title">📊 Admin Dashboard</h2>
+
+
+    <div class="dashboard-cards">
+
+      <div class="dash-card">
+        <h4>Total Books</h4>
+        <p><%= typeof totalBooks !== "undefined" ? totalBooks : 0 %></p>
+      </div>
+
+      <div class="dash-card">
+        <h4>Total Orders</h4>
+        <p><%= typeof totalOrders !== "undefined" ? totalOrders : 0 %></p>
+      </div>
+
+      <div class="dash-card">
+        <h4>Total Users</h4>
+        <p><%= typeof totalUsers !== "undefined" ? totalUsers : 0 %></p>
+      </div>
+
+      <div class="dash-card revenue">
+        <h4>Total Revenue</h4>
+        <p>₹ <%= typeof totalRevenue !== "undefined" ? totalRevenue : 0 %></p>
+      </div>
+
+    </div>
+
+    <div class="chart-card">
+      <h3>📈 Book Sales</h3>
+
+      <canvas id="salesChart"></canvas>
+
+      <% if (!salesData || Object.keys(salesData).length === 0) { %>
+        <p class="no-chart">No sales data available.</p>
+      <% } %>
+
+    </div>
+
+  </div>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const salesData = <%- JSON.stringify(salesData || {}) %>;
+
+  if(Object.keys(salesData).length === 0) return;
+
+  const ctx = document.getElementById('salesChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(salesData),
+      datasets: [{
+        label: 'Book Sales',
+        data: Object.values(salesData),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          display: true
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            precision: 0
+          }
+        }
+      }
+    }
+  });
+
+});
+</script>
+
+<%- include('partials/footer') %>

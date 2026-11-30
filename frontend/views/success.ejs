@@ -1,0 +1,42 @@
+<%- include('partials/header') %>
+
+<section class="success-section">
+
+  <div class="success-card">
+
+    <div class="success-icon">✔</div>
+
+    <h2>Payment Successful!</h2>
+    <p>Your order has been placed successfully.</p>
+
+    <div class="success-actions">
+      <a href="/order/my-orders" class="btn-primary">
+        📦 View Orders
+      </a>
+
+      <a href="/" class="btn-secondary">
+        🏠 Continue Shopping
+      </a>
+    </div>
+
+  </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const icon = document.querySelector(".success-icon");
+
+  if(icon){
+    icon.style.transform = "scale(0)";
+    setTimeout(()=>{
+      icon.style.transition = "0.4s ease";
+      icon.style.transform = "scale(1)";
+    }, 100);
+  }
+
+});
+</script>
+
+<%- include('partials/footer') %>

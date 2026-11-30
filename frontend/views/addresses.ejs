@@ -1,0 +1,63 @@
+<%- include('partials/header') %>
+
+<section class="address-section">
+
+  <div class="address-container">
+
+    <h1>📦 Manage Your Addresses</h1>
+
+    <!-- ADD FORM -->
+    <div class="address-form">
+      <form action="/address/add" method="POST">
+
+        <input type="text" name="fullName" placeholder="Full Name" required>
+        <input type="text" name="phone" placeholder="Phone Number" required>
+        <input type="text" name="addressLine" placeholder="Address Line" required>
+        <input type="text" name="city" placeholder="City" required>
+        <input type="text" name="state" placeholder="State" required>
+        <input type="text" name="pincode" placeholder="Pincode" required>
+
+        <button type="submit" class="add-btn">Add Address</button>
+
+      </form>
+    </div>
+
+    <!-- ADDRESS LIST -->
+    <div class="address-list">
+
+      <% if (typeof addresses !== "undefined" && addresses.length > 0) { %>
+
+        <% addresses.forEach(addr => { %>
+
+          <div class="address-card">
+
+            <h3><%= addr.fullName %></h3>
+            <p><%= addr.addressLine %></p>
+            <p><%= addr.city %>, <%= addr.state %> - <%= addr.pincode %></p>
+            <p>📞 <%= addr.phone %></p>
+
+            <form action="/address/delete/<%= addr._id %>" method="POST">
+              <button type="submit" class="delete-btn">
+                Delete
+              </button>
+            </form>
+
+          </div>
+
+        <% }) %>
+
+      <% } else { %>
+
+        <div class="no-address">
+          <p>No addresses saved yet.</p>
+        </div>
+
+      <% } %>
+
+    </div>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

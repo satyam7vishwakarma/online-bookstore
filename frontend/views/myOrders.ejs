@@ -1,0 +1,171 @@
+<%- include('partials/header') %>
+
+<%
+  const orderList = (typeof orders !== 'undefined' && orders) ? orders : [];
+%>
+
+<section class="orders-section">
+
+  <div class="orders-container">
+
+    <h2 class="orders-title">📦 My Orders</h2>
+
+    <% if (orderList.length === 0) { %>
+
+      <div class="empty-orders">
+        <p>You have not placed any orders yet.</p>
+        <a href="/" class="btn-primary">Start Shopping</a>
+      </div>
+
+    <% } %>
+
+    <% orderList.forEach(order => { 
+
+         const orderId = order.orderId || order._id || "N/A";
+         const orderTotal = order.total || 0;
+         const orderStatus = order.status || "Placed";
+         const orderDate = order.createdAt 
+           ? new Date(order.createdAt).toDateString() 
+           : "N/A";
+
+         const steps = ["Placed", "Shipped", "Out for Delivery", "Delivered"];
+         const currentStep = steps.indexOf(orderStatus);
+
+         const canReturn =
+           order.status === "Delivered" &&
+           order.deliveredAt &&
+           ((new Date() - new Date(order.deliveredAt)) / (1000 * 60 * 60 * 24)) <= 3;
+
+    %>
+
+      <div class="order-card">
+
+      
+        <div class="order-header">
+
+          <div>
+            <p><strong>Order ID:</strong> <%= orderId %></p>
+            <p><strong>Date:</strong> <%= orderDate %></p>
+          </div>
+
+          <div class="order-right">
+            <h4>Total: ₹ <%= orderTotal %></h4>
+            <span class="status <%= orderStatus.toLowerCase().replace(/\s/g,'-') %>">
+              <%= orderStatus %>
+            </span>
+          </div>
+
+        </div>
+
+        <hr>
+
+      
+        <% if (order.items && order.items.length > 0) { %>
+
+          <% order.items.forEach(item => { 
+
+               const img = item.image && item.image.trim() !== ""
+                 ? item.image 
+                 : "/uploads/default.png";
+
+          %>
+
+            <div class="order-item">
+
+              <div class="item-image">
+                <img 
+                  src="<%= img %>" 
+                  alt="book"
+                  onerror="this.src='/uploads/default.png';">
+              </div>
+
+              <div class="item-details">
+                <h4><%= item.title || "Book Title" %></h4>
+                <p>Qty: <%= item.quantity || 1 %></p>
+                <p>Price: ₹ <%= item.price || 0 %></p>
+              </div>
+
+            </div>
+
+          <% }) %>
+
+        <% } else { %>
+          <p>No items found for this order.</p>
+        <% } %>
+
+    
+        <% if(order.status !== "Cancelled"){ %>
+
+          <div class="tracking-bar">
+            <% steps.forEach((step, index) => { %>
+              <div class="step <%= index <= currentStep ? 'active' : '' %>">
+                <%= step %>
+              </div>
+            <% }) %>
+          </div>
+
+        <% } else { %>
+
+          <div class="cancelled-box">
+            ❌ Order Cancelled
+          </div>
+
+        <% } %>
+
+    
+
+        <div class="order-actions">
+          <a href="/order/track/<%= order._id %>" class="btn-track">
+             🚚 Track Order
+          </a>
+
+        
+          <% if(order._id){ %>
+            <a href="/order/invoice/<%= order._id %>" class="btn-invoice">
+              📥 Invoice
+            </a>
+          <% } %>
+
+        
+          <% if(order.status === "Placed"){ %>
+            <form action="/order/cancel/<%= order._id %>" method="POST">
+              <button class="btn-cancel">Cancel</button>
+            </form>
+          <% } %>
+
+          
+          <% if(order.status === "Out for Delivery"){ %>
+            <a href="/order/track/<%= order._id %>" class="btn-track">
+              🚚 Track
+            </a>
+          <% } %>
+
+        
+          <% if(canReturn && order.returnStatus === "None"){ %>
+            <form action="/order/return/<%= order._id %>" method="POST">
+              <button class="btn-return">Return</button>
+            </form>
+          <% } %>
+
+        
+          <% if(order.returnStatus === "Requested"){ %>
+            <span class="return-badge">Return Requested</span>
+          <% } %>
+
+        </div>
+
+      </div>
+
+    <% }) %>
+
+  </div>
+
+</section>
+
+<script>
+setInterval(() => {
+  location.reload();
+}, 60000);
+</script>
+
+<%- include('partials/footer') %>

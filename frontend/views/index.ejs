@@ -1,0 +1,165 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div class="hero-content">
+    <h1>
+      Discover Your Next 
+      <span>Favorite Book</span>
+    </h1>
+    <p>Premium collection of bestselling books at affordable prices.</p>
+  </div>
+</section>
+<section class="book-section">
+
+  <h2 class="section-title">
+    📚 Available Books
+  </h2>
+
+  <% if (search && search.trim() !== "") { %>
+    <p class="search-info">
+      Showing results for "<strong><%= search %></strong>"
+    </p>
+  <% } %>
+
+  <div class="books-grid">
+
+    <% if (books && books.length > 0) { %>
+
+      <% books.forEach(book => { %>
+
+        <div class="book-card">
+
+          <% if (book.price > 450) { %>
+            <div class="ribbon">🔥 Bestseller</div>
+          <% } %>
+
+          <% if (book.stock <= 0) { %>
+            <div class="stock-badge">Out of Stock</div>
+          <% } %>
+          <div class="book-img">
+            <a href="/book/<%= book._id %>">
+              <img 
+                src="<%= book.image || '/uploads/default.png' %>" 
+                alt="<%= book.title %>"
+                onerror="this.src='/uploads/default.png'">
+            </a>
+          </div>
+
+          <div class="book-info">
+            <h3>
+              <a href="/book/<%= book._id %>" class="book-link">
+                <%= book.title %>
+              </a>
+            </h3>
+
+            <p class="author">By <%= book.author %></p>
+
+            <div class="stars">⭐⭐⭐⭐☆</div>
+
+            <p class="price">₹ <%= book.price %></p>
+            <% if (user && book.stock > 0) { %>
+
+              <button 
+                class="btn-cart add-btn" 
+                data-id="<%= book._id %>">
+                Add to Cart
+              </button>
+
+            <% } else if (!user && book.stock > 0) { %>
+
+              <a href="/auth/login" class="login-msg">
+                Login to purchase
+              </a>
+
+            <% } %>
+
+          </div>
+        </div>
+
+      <% }) %>
+
+    <% } else { %>
+
+      <p class="no-books">No Books Found</p>
+
+    <% } %>
+
+  </div>
+
+  <% if (totalPages && totalPages > 1) { %>
+
+    <div class="pagination">
+
+      <% for (let i = 1; i <= totalPages; i++) { %>
+
+        <a 
+          href="/?page=<%= i %><%= search ? '&search=' + encodeURIComponent(search) : '' %>"
+          class="<%= i === currentPage ? 'active' : '' %>">
+          <%= i %>
+        </a>
+
+      <% } %>
+
+    </div>
+
+  <% } %>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const buttons = document.querySelectorAll(".add-btn");
+  const cartBadge = document.querySelector(".cart-badge");
+
+  buttons.forEach(btn => {
+
+    btn.addEventListener("click", async function(){
+
+      const bookId = this.dataset.id;
+
+      if(this.disabled) return;
+      this.disabled = true;
+
+      try {
+
+        const response = await fetch(`/cart/add/${bookId}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+
+        const data = await response.json();
+
+        if(!data.success){
+          window.location.href = "/auth/login";
+          return;
+        }
+
+        if(cartBadge){
+          cartBadge.innerText = data.cartCount;
+        }
+
+      } catch(err){
+        console.log("Cart Error:", err);
+        this.disabled = false;
+        return;
+      }
+
+      this.innerText = "✔ Added";
+      this.style.background = "#28a745";
+
+      setTimeout(()=>{
+        this.innerText = "Add to Cart";
+        this.style.background = "";
+        this.disabled = false;
+      },1000);
+
+    });
+
+  });
+
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,94 @@
+<%- include('partials/header') %>
+
+<section class="admin-section">
+
+  <div class="admin-container">
+
+    <div class="dashboard-header">
+  <a href="/admin/dashboard" class="dashboard-btn">
+    📊 Admin Dashboard
+  </a>
+</div>
+
+    <div class="admin-card">
+      <h3>Add New Book</h3>
+
+      <form action="/admin/add" method="POST" enctype="multipart/form-data" class="admin-form">
+
+        <input type="text" name="title" placeholder="Book Title" required>
+        <input type="text" name="author" placeholder="Author Name" required>
+        <input type="number" name="price" placeholder="Price" required>
+        <input type="number" name="stock" placeholder="Stock Quantity" required>
+        <textarea name="description" placeholder="Book Description"></textarea>
+        <input type="file" name="image" required>
+
+        <button type="submit" class="admin-btn">Add Book</button>
+
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h3>All Books</h3>
+
+      <% if (typeof books !== "undefined" && books.length > 0) { %>
+
+        <div class="admin-table">
+
+          <% books.forEach(book => { %>
+
+            <div class="admin-row">
+
+
+              <div class="admin-img">
+                <img 
+                  src="<%= book.image ? book.image : '/images/no-image.png' %>" 
+                  alt="book">
+              </div>
+
+              <div class="admin-info">
+                <h4><%= book.title %></h4>
+                <p>By <%= book.author %></p>
+              </div>
+              <div class="admin-price">
+                ₹ <%= book.price %>
+              </div>
+
+              <div class="admin-stock">
+                In Stock (<%= book.stock %>)
+              </div>
+
+              <div class="admin-actions">
+
+                <a href="/admin/edit/<%= book._id %>" class="edit-btn">
+                  Edit
+                </a>
+
+                <form action="/admin/delete/<%= book._id %>" method="POST">
+                  <button type="submit" class="delete-btn">
+                    Delete
+                  </button>
+                </form>
+
+              </div>
+
+            </div>
+
+          <% }) %>
+
+        </div>
+
+      <% } else { %>
+
+        <div class="no-books">
+          <p>No books available. Add your first book above.</p>
+        </div>
+
+      <% } %>
+
+    </div>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

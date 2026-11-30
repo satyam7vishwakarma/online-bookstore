@@ -1,0 +1,137 @@
+<%- include('partials/header') %>
+
+<%
+  const userData = (typeof user !== "undefined" && user) ? user : null;
+
+  function getInitials(name) {
+    if (!name) return "US";
+    const parts = name.trim().split(" ").filter(Boolean);
+    if (parts.length === 1) return parts[0][0].toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  const initials = userData ? getInitials(userData.name) : "US";
+%>
+
+<section class="profile-dashboard">
+
+  <% if (!userData) { %>
+
+    <div class="no-user">
+      <h3>Please login to access your profile.</h3>
+      <a href="/auth/login" class="btn-save">Login</a>
+    </div>
+
+  <% } else { %>
+
+  <div class="dashboard-container">
+
+ 
+    <aside class="dashboard-sidebar">
+
+      <div class="sidebar-profile">
+
+        <div class="avatar-wrapper">
+
+          <% if (userData.profileImage && userData.profileImage.trim() !== "") { %>
+
+            <img 
+              src="<%= userData.profileImage %>" 
+              alt="Profile"
+              class="avatar-img"
+              onerror="this.remove();">
+
+          <% } %>
+
+          <div class="avatar-fallback">
+            <%= initials %>
+          </div>
+
+        </div>
+
+        <h3><%= userData.name || "User" %></h3>
+        <p><%= userData.email || "" %></p>
+
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/user/profile" class="active">👤 Profile</a>
+        <a href="/order/my-orders">📦 Orders</a>
+        <a href="/address">📍 Addresses</a>
+        <a href="/auth/logout" class="logout-link">🚪 Logout</a>
+      </nav>
+
+    </aside>
+
+  
+    <div class="dashboard-content">
+
+      <div class="dashboard-card">
+
+        <div class="card-header">
+          <h2>Account Information</h2>
+          <span class="badge">Edit Mode</span>
+        </div>
+
+        <form action="/user/profile/update" 
+              method="POST" 
+              enctype="multipart/form-data">
+
+          <div class="grid-2">
+
+            <div class="form-field">
+              <label>Full Name</label>
+              <input type="text" 
+                     name="name"
+                     value="<%= userData.name || '' %>" 
+                     required>
+            </div>
+
+            <div class="form-field">
+              <label>Email</label>
+              <input type="email"
+                     value="<%= userData.email || '' %>" 
+                     disabled>
+            </div>
+
+            <div class="form-field">
+              <label>Phone</label>
+              <input type="text" 
+                     name="phone"
+                     value="<%= userData.phone || '' %>">
+            </div>
+
+            <div class="form-field">
+              <label>Profile Image</label>
+              <input type="file" 
+                     name="profileImage" 
+                     accept="image/*">
+            </div>
+
+          </div>
+
+          <div class="form-field full">
+            <label>Address</label>
+            <textarea name="address"
+              placeholder="Enter full address"><%= userData.address || '' %></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-save">
+              💾 Save Changes
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <% } %>
+
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,70 @@
+<%- include('partials/header') %>
+
+<section class="auth-section">
+  <div class="auth-card">
+
+    <h2>🔑 Verify Reset OTP</h2>
+    <p class="auth-sub">Enter the OTP sent to your email</p>
+
+    <% if (typeof error !== "undefined" && error) { %>
+      <div class="alert error"><%= error %></div>
+    <% } %>
+
+    <% if (typeof success !== "undefined" && success) { %>
+      <div class="alert success"><%= success %></div>
+    <% } %>
+
+    <form id="otpForm" action="/auth/verify-reset-otp" method="POST" class="auth-form">
+
+      <div class="form-group">
+        <input 
+          type="text" 
+          name="otp"
+          id="otpInput"
+          placeholder="Enter 6-digit OTP"
+          maxlength="6"
+          required>
+      </div>
+
+      <button type="submit" class="auth-btn" id="verifyBtn">
+        Verify OTP
+      </button>
+
+    </form>
+
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const otpInput = document.getElementById("otpInput");
+  const form = document.getElementById("otpForm");
+  const verifyBtn = document.getElementById("verifyBtn");
+
+  /* Allow Only Numbers */
+  if(otpInput){
+    otpInput.addEventListener("input", function(){
+      this.value = this.value.replace(/[^0-9]/g, "");
+    });
+  }
+
+  /* Prevent Double Submit */
+  if(form){
+    form.addEventListener("submit", function(){
+
+      if(otpInput.value.length < 4){
+        alert("Please enter valid OTP");
+        event.preventDefault();
+        return;
+      }
+
+      verifyBtn.disabled = true;
+
+    });
+  }
+
+});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+<%
+  const bookData = (typeof book !== 'undefined' && book) ? book : null;
+%>
+
+<section class="edit-section">
+
+  <div class="edit-wrapper">
+
+    <h2 class="edit-title">✏ Edit Book</h2>
+
+    <% if (bookData) { %>
+
+      <div class="edit-container">
+
+        <form action="/admin/update/<%= bookData._id %>" 
+              method="POST" 
+              enctype="multipart/form-data"
+              class="edit-form">
+
+          
+          <input type="text" 
+                 name="title" 
+                 value="<%= bookData.title || '' %>" 
+                 placeholder="Book Title"
+                 required>
+
+        
+          <input type="text" 
+                 name="author" 
+                 value="<%= bookData.author || '' %>" 
+                 placeholder="Author Name"
+                 required>
+
+        
+          <input type="number" 
+                 name="price" 
+                 value="<%= bookData.price || 0 %>" 
+                 placeholder="Price"
+                 min="0"
+                 required>
+
+        
+          <input type="number" 
+                 name="stock" 
+                 value="<%= bookData.stock || 0 %>" 
+                 placeholder="Stock Quantity"
+                 min="0">
+
+          
+          <textarea name="description" 
+                    placeholder="Book Description"><%= bookData.description || '' %></textarea>
+
+    
+          <div class="current-image">
+            <p>Current Image:</p>
+            <img 
+              src="<%= bookData.image ? bookData.image : '/images/no-image.png' %>" 
+              alt="Book Image">
+          </div>
+          <label class="file-label">
+            Change Image (Optional)
+          </label>
+          <input type="file" name="image" accept="image/*">
+
+          <button type="submit" class="btn-primary">
+            Update Book
+          </button>
+
+        </form>
+
+      </div>
+
+    <% } else { %>
+
+      <div class="no-book">
+        <p>Book not found.</p>
+        <a href="/admin/dashboard" class="back-btn">
+          Back to Dashboard
+        </a>
+      </div>
+
+    <% } %>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

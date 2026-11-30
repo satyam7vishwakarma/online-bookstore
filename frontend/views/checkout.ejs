@@ -1,0 +1,292 @@
+<%- include('partials/header') %>
+
+<section class="checkout-section">
+
+<div class="checkout-wrapper">
+<h2>🛍 Secure Checkout</h2>
+
+<div class="checkout-container">
+
+
+<div class="checkout-left">
+<div class="checkout-box">
+<h3>📦 Shipping Address</h3>
+
+<form id="addressForm">
+
+<input id="fullName" placeholder="Full Name" required>
+<input id="email" type="email" placeholder="Email" required>
+<input id="phone" placeholder="Phone Number" required>
+
+<textarea id="addressLine" placeholder="Full Address" required></textarea>
+
+<div class="row">
+<input id="city" placeholder="City" required>
+<input id="state" placeholder="State" required>
+</div>
+
+<input id="pincode" placeholder="Pincode" required>
+
+<button type="button" id="locationBtn">
+📍 Use My Live Location
+</button>
+
+</form>
+</div>
+</div>
+
+
+<div class="checkout-right">
+<div class="checkout-box">
+
+<h3>💳 Payment Summary</h3>
+
+<p>Subtotal: ₹ <%= subtotal %></p>
+<p>Delivery: ₹ <%= delivery %></p>
+<h4>Total: ₹ <%= total %></h4>
+
+<button id="payBtn" class="pay-btn">
+Pay ₹ <%= total %>
+</button>
+
+</div>
+</div>
+
+</div>
+</div>
+
+</section>
+
+
+<div id="methodModal" class="modal">
+<div class="modal-content">
+<h3>Select Payment Method</h3>
+<button onclick="openCard()">💳 Pay with Card</button>
+<button onclick="openUPI()">📱 Pay with UPI</button>
+<button onclick="closeAll()">Cancel</button>
+</div>
+</div>
+
+
+<div id="cardModal" class="modal">
+<div class="modal-content">
+<h3>Enter Card Details</h3>
+
+<input id="cardName" placeholder="Card Holder Name">
+<input id="cardNumber" placeholder="Card Number (16 digits)" maxlength="16">
+<input id="expiry" placeholder="MM/YY" maxlength="5">
+<input id="cardCVV" placeholder="CVV" maxlength="3">
+
+<button onclick="confirmPayment('card')">Pay Now</button>
+<button onclick="closeAll()">Cancel</button>
+</div>
+</div>
+
+<div id="upiModal" class="modal">
+<div class="modal-content">
+<h3>Enter UPI ID</h3>
+<input id="upiId" placeholder="example@upi">
+<button onclick="confirmPayment('upi')">Pay Now</button>
+<button onclick="closeAll()">Cancel</button>
+</div>
+</div>
+
+<div id="loader" class="loader">
+<div class="spinner"></div>
+<p>Processing Payment...</p>
+</div>
+
+<style>
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+justify-content:center;
+align-items:center;
+z-index:1000;
+}
+.modal-content{
+background:white;
+padding:30px;
+border-radius:12px;
+width:320px;
+text-align:center;
+}
+.modal-content input{
+width:100%;
+padding:10px;
+margin:8px 0;
+}
+.loader{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+justify-content:center;
+align-items:center;
+flex-direction:column;
+color:white;
+}
+.spinner{
+width:40px;
+height:40px;
+border:4px solid white;
+border-top:4px solid transparent;
+border-radius:50%;
+animation:spin 1s linear infinite;
+}
+@keyframes spin{
+to{transform:rotate(360deg);}
+}
+.row{
+display:flex;
+gap:10px;
+}
+.pay-btn{
+padding:10px 20px;
+}
+</style>
+
+<script>
+
+const payBtn = document.getElementById("payBtn");
+const locationBtn = document.getElementById("locationBtn");
+
+const fullName = document.getElementById("fullName");
+const email = document.getElementById("email");
+const phone = document.getElementById("phone");
+const addressLine = document.getElementById("addressLine");
+const city = document.getElementById("city");
+const state = document.getElementById("state");
+const pincode = document.getElementById("pincode");
+
+payBtn.onclick = function(){
+if(!validateAddress()){
+alert("Fill shipping address first");
+return;
+}
+document.getElementById("methodModal").style.display="flex";
+};
+
+function validateAddress(){
+return fullName.value && email.value && phone.value &&
+addressLine.value && city.value && state.value && pincode.value;
+}
+
+function openCard(){
+closeAll();
+document.getElementById("cardModal").style.display="flex";
+}
+
+function openUPI(){
+closeAll();
+document.getElementById("upiModal").style.display="flex";
+}
+
+function closeAll(){
+document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+
+
+locationBtn.onclick = function(){
+
+if(!navigator.geolocation){
+alert("Geolocation not supported");
+return;
+}
+
+navigator.geolocation.getCurrentPosition(async function(pos){
+
+try{
+const res = await fetch("/order/reverse-geocode",{
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body: JSON.stringify({
+lat:pos.coords.latitude,
+lng:pos.coords.longitude
+})
+});
+
+const data = await res.json();
+
+if(data.success){
+addressLine.value = data.address;
+city.value = data.city;
+state.value = data.state;
+pincode.value = data.pincode;
+}
+}catch{
+alert("Location fetch failed");
+}
+
+});
+
+};
+
+async function confirmPayment(type){
+
+if(type==="card"){
+const number=document.getElementById("cardNumber").value;
+const cvv=document.getElementById("cardCVV").value;
+const name=document.getElementById("cardName").value;
+
+if(!name || number.length!==16 || cvv.length!==3){
+alert("Enter valid card details");
+return;
+}
+}
+
+if(type==="upi"){
+const upi=document.getElementById("upiId").value;
+if(!upi.includes("@")){
+alert("Enter valid UPI ID");
+return;
+}
+}
+
+closeAll();
+document.getElementById("loader").style.display="flex";
+
+setTimeout(async ()=>{
+
+const payload={
+fullName:fullName.value,
+email:email.value,
+phone:phone.value,
+addressLine:addressLine.value,
+city:city.value,
+state:state.value,
+pincode:pincode.value
+};
+
+const res=await fetch("/order/place-order",{
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body:JSON.stringify(payload)
+});
+
+const data=await res.json();
+
+document.getElementById("loader").style.display="none";
+
+if(data.success){
+alert("✅ Payment Successful!");
+window.location.href="/order/success";
+}else{
+alert(data.message || "Order Failed");
+}
+
+},5000);
+
+}
+
+</script>
+
+<%- include('partials/footer') %>

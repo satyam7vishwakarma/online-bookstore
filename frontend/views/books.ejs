@@ -1,0 +1,103 @@
+<%- include('partials/header') %>
+
+<section class="home-section">
+
+  <div class="home-container">
+
+    <h2 class="page-title">📚 All Books</h2>
+
+    <!-- ================= SEARCH BAR ================= -->
+    <form action="/" method="GET" class="search-form">
+      <input 
+        type="text" 
+        name="search" 
+        placeholder="Search by title or author..." 
+        value="<%= typeof search !== 'undefined' ? search : '' %>">
+      <button type="submit">Search</button>
+    </form>
+
+    <!-- ================= BOOK LIST ================= -->
+    <div class="books-container">
+
+      <% if (typeof books !== "undefined" && books.length > 0) { %>
+
+        <% books.forEach(book => { %>
+
+          <div class="book-card">
+
+            <!-- IMAGE CLICKABLE -->
+            <a href="/book/<%= book._id %>">
+              <img 
+                src="<%= book.image ? book.image : '/images/no-image.png' %>" 
+                alt="Book Image">
+            </a>
+
+            <!-- TITLE CLICKABLE -->
+            <h3>
+              <a href="/book/<%= book._id %>" class="book-link">
+                <%= book.title %>
+              </a>
+            </h3>
+
+            <!-- AUTHOR -->
+            <p class="author">By <%= book.author %></p>
+
+            <!-- PRICE -->
+            <p class="price">₹ <%= book.price %></p>
+
+            <!-- STOCK -->
+            <% if (book.stock > 0) { %>
+              <p class="in-stock">In Stock (<%= book.stock %>)</p>
+            <% } else { %>
+              <p class="out-stock">Out of Stock</p>
+            <% } %>
+
+            <!-- CART BUTTON -->
+            <% if (user && book.stock > 0) { %>
+              <form action="/cart/add/<%= book._id %>" method="POST">
+                <button type="submit" class="btn-cart">
+                  Add to Cart
+                </button>
+              </form>
+            <% } else if (!user && book.stock > 0) { %>
+              <p class="login-msg">Login to buy</p>
+            <% } %>
+
+          </div>
+
+        <% }) %>
+
+      <% } else { %>
+
+        <div class="no-books">
+          <p>No Books Found 📚</p>
+        </div>
+
+      <% } %>
+
+    </div>
+
+    <!-- ================= PAGINATION ================= -->
+    <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+
+      <div class="pagination">
+
+        <% for (let i = 1; i <= totalPages; i++) { %>
+
+          <a 
+            href="/?page=<%= i %><%= search ? '&search=' + search : '' %>" 
+            class="<%= currentPage == i ? 'active-page' : '' %>">
+            <%= i %>
+          </a>
+
+        <% } %>
+
+      </div>
+
+    <% } %>
+
+  </div>
+
+</section>
+
+<%- include('partials/footer') %>

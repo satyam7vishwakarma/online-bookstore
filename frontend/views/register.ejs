@@ -1,0 +1,159 @@
+<%- include('partials/header') %>
+
+<section class="auth-section">
+
+  <div class="auth-card animate-card">
+
+    <h2>Create Account</h2>
+    <p class="auth-sub">Join our bookstore today 📚</p>
+
+    <% if (typeof error !== "undefined" && error) { %>
+      <div class="alert error"><%= error %></div>
+    <% } %>
+
+    <% if (typeof success !== "undefined" && success) { %>
+      <div class="alert success"><%= success %></div>
+    <% } %>
+
+    <form id="registerForm" action="/auth/register" method="POST" class="auth-form">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" id="email" required>
+        <small id="emailMsg" class="input-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+
+        <div class="password-box">
+          <input type="password" name="password" id="password" required>
+          <span id="togglePassword" class="toggle-eye">👁</span>
+        </div>
+
+        <div class="strength-meter">
+          <div id="strengthBar"></div>
+        </div>
+
+        <small id="strengthText" class="input-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" required>
+      </div>
+
+      <button type="submit" class="auth-btn" id="registerBtn">
+        Register
+      </button>
+
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <a href="/auth/login">Login here</a>
+    </p>
+
+  </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const password = document.getElementById("password");
+  const confirmPassword = document.getElementById("confirmPassword");
+  const toggle = document.getElementById("togglePassword");
+  const strengthBar = document.getElementById("strengthBar");
+  const strengthText = document.getElementById("strengthText");
+  const emailInput = document.getElementById("email");
+  const emailMsg = document.getElementById("emailMsg");
+  const form = document.getElementById("registerForm");
+  const registerBtn = document.getElementById("registerBtn");
+
+  if(toggle && password){
+    toggle.addEventListener("click", function(){
+      password.type = password.type === "password" ? "text" : "password";
+      toggle.textContent = password.type === "password" ? "👁" : "🙈";
+    });
+  }
+  if(password){
+    password.addEventListener("input", function(){
+
+      const val = password.value;
+      let strength = 0;
+
+      if(val.length > 5) strength++;
+      if(/[A-Z]/.test(val)) strength++;
+      if(/[0-9]/.test(val)) strength++;
+      if(/[^A-Za-z0-9]/.test(val)) strength++;
+
+      const widths = ["0%", "25%", "50%", "75%", "100%"];
+      const colors = ["#dc3545", "#fd7e14", "#ffc107", "#0d6efd", "#28a745"];
+      const texts = ["Very Weak", "Weak", "Fair", "Strong", "Very Strong"];
+
+      strengthBar.style.width = widths[strength];
+      strengthBar.style.background = colors[strength];
+      strengthText.innerText = texts[strength];
+
+    });
+  }
+
+  if(form){
+    form.addEventListener("submit", function(e){
+
+      if(password.value !== confirmPassword.value){
+        alert("Passwords do not match!");
+        e.preventDefault();
+        return;
+      }
+
+      registerBtn.disabled = true;
+
+    });
+  }
+
+  if(emailInput){
+    emailInput.addEventListener("input", async function(){
+
+      if(emailInput.value.length < 5){
+        emailMsg.innerText = "";
+        return;
+      }
+
+      try{
+
+        const res = await fetch("/auth/check-email", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ email: emailInput.value })
+        });
+
+        if(!res.ok) return;
+
+        const data = await res.json();
+
+        if(data.exists){
+          emailMsg.innerText = "Email already registered ❌";
+          emailMsg.style.color = "#dc3545";
+        } else {
+          emailMsg.innerText = "Email available ✅";
+          emailMsg.style.color = "#28a745";
+        }
+
+      } catch(err){
+        emailMsg.innerText = "";
+      }
+
+    });
+  }
+
+});
+</script>
+
+<%- include('partials/footer') %>

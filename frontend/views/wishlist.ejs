@@ -1,0 +1,101 @@
+<%- include('partials/header') %>
+
+<section class="wishlist-section">
+
+  <h2 class="wishlist-title">❤️ My Wishlist</h2>
+
+  <div id="wishlistContainer" class="wishlist-grid"></div>
+
+  <div id="emptyWishlist" class="empty-wishlist" style="display:none;">
+    <p>Your wishlist is empty 💔</p>
+    <a href="/" class="btn-primary">Browse Books</a>
+  </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function(){
+
+  const wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+  const container = document.getElementById("wishlistContainer");
+  const emptyBox = document.getElementById("emptyWishlist");
+
+  if(wishlist.length === 0){
+    emptyBox.style.display = "block";
+    return;
+  }
+
+  for(const id of wishlist){
+
+    try{
+
+      const res = await fetch(`/book/${id}/json`);
+      if(!res.ok) continue;
+
+      const book = await res.json();
+
+      const card = document.createElement("div");
+      card.className = "wishlist-card";
+
+      card.innerHTML = `
+        <img src="${book.image || '/images/no-image.png'}"
+             onerror="this.src='/images/no-image.png'">
+
+        <h3>${book.title}</h3>
+        <p>By ${book.author}</p>
+        <p class="price">₹ ${book.price}</p>
+
+        <div class="wishlist-actions">
+          <button class="btn-cart" onclick="addToCart('${book._id}')">
+            Add to Cart
+          </button>
+
+          <button class="remove-btn" onclick="removeFromWishlist('${book._id}')">
+            ❌ Remove
+          </button>
+        </div>
+      `;
+
+      container.appendChild(card);
+
+    } catch(err){
+      console.log("Wishlist Fetch Error:", err);
+    }
+
+  }
+
+});
+
+function removeFromWishlist(id){
+
+  let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+  wishlist = wishlist.filter(item => item !== id);
+
+  localStorage.setItem("wishlist", JSON.stringify(wishlist));
+  location.reload();
+}
+
+async function addToCart(id){
+
+  try{
+    const res = await fetch(`/cart/add/${id}`, {
+      method: "POST"
+    });
+
+    const data = await res.json();
+
+    if(!data.success){
+      window.location.href = "/auth/login";
+      return;
+    }
+
+    alert("Added to cart ✅");
+
+  } catch(err){
+    console.log(err);
+  }
+
+}
+</script>
+
+<%- include('partials/footer') %>
