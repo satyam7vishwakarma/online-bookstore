@@ -39,6 +39,7 @@ router.post("/check-email", async (req, res) => {
 ================================================= */
 router.post("/register", async (req, res) => {
   try {
+    console.log("1. REGISTER STARTED");
 
     const { name, email, password } = req.body;
 
@@ -47,13 +48,18 @@ router.post("/register", async (req, res) => {
       return res.redirect("/auth/register");
     }
 
+    console.log("2. CHECKING USER");
+
     const existingUser = await User.findOne({ email });
+
     if (existingUser) {
       req.flash("error", "Email already registered");
       return res.redirect("/auth/register");
     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    console.log("3. GENERATING OTP");
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
 
     req.session.tempUser = {
       name,
@@ -63,13 +69,18 @@ router.post("/register", async (req, res) => {
       expire: Date.now() + 10 * 60 * 1000
     };
 
+    console.log("4. SENDING OTP EMAIL");
+
     await sendOTP(email, otp, "verify");
+
+    console.log("5. OTP EMAIL SENT");
 
     res.redirect("/auth/verify-otp");
 
   } catch (err) {
-    console.error("REGISTER ERROR:", err);
-    req.flash("error", "Registration failed");
+    console.error("REGISTER ERROR:", err.message);
+
+    req.flash("error", "Registration failed. Please try again.");
     res.redirect("/auth/register");
   }
 });
@@ -121,7 +132,7 @@ router.post("/verify-otp", async (req, res) => {
     res.redirect("/auth/login");
 
   } catch (err) {
-    console.error("VERIFY OTP ERROR:", err);
+    console.error("VERIFY OTP ERROR:", err.message);
     res.redirect("/auth/register");
   }
 });
