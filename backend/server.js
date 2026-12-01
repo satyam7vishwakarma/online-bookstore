@@ -113,7 +113,7 @@ app.use(flash());
    RATE LIMIT
 ========================================= */
 
-if (process.env.NODE_ENV === "production") {
+/*if (process.env.NODE_ENV === "production") {
 
     const generalLimiter = rateLimit({
         windowMs: 15 * 60 * 1000,
@@ -130,6 +130,40 @@ if (process.env.NODE_ENV === "production") {
     });
 
     app.use("/auth", authLimiter);
+}/* =========================================
+/* =========================================
+   RATE LIMIT
+========================================= */
+
+if (process.env.NODE_ENV === "production") {
+
+    // General website limiter
+    const generalLimiter = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        max: 1000,
+        message: "Too many requests. Please try again later."
+    });
+
+    app.use(generalLimiter);
+
+    // Login limiter: 10 attempts per minute
+    const loginLimiter = rateLimit({
+        windowMs: 1 * 60 * 1000,
+        max: 10,
+        message: "Too many login attempts. Please try again after 1 minute.",
+        standardHeaders: "draft-8",
+        legacyHeaders: false
+    });
+
+    app.use("/auth", (req, res, next) => {
+
+        if (req.method === "POST" && req.path === "/login") {
+            return loginLimiter(req, res, next);
+        }
+
+        next();
+    });
+
 }
 
 /* =========================================
