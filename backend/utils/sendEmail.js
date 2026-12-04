@@ -1,48 +1,5 @@
 
-const nodemailer = require("nodemailer");
-
-/* =========================================
-   ENVIRONMENT VALIDATION
-========================================= */
-
-if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.error("EMAIL_USER or EMAIL_PASS is missing!");
-}
-
-/* =========================================
-   GMAIL SMTP TRANSPORTER
-========================================= */
-
-
-const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-
-    family: 4,
-
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
-
-
-/* =========================================
-   VERIFY EMAIL CONNECTION
-========================================= */
-
-transporter.verify()
-    .then(() => {
-        console.log("EMAIL SERVER READY");
-    })
-    .catch((error) => {
-        console.error("EMAIL SERVER ERROR:", error.message);
-    });
+const transporter = require("./gmailService");
 
 /* =========================================
    EMAIL TEMPLATE
@@ -68,7 +25,8 @@ const buildTemplate = (otp, type) => {
         <html>
         <head>
             <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
             <title>${title}</title>
         </head>
 
@@ -133,7 +91,6 @@ const buildTemplate = (otp, type) => {
         </html>
         `
     };
-
 };
 
 /* =========================================
@@ -143,10 +100,6 @@ const buildTemplate = (otp, type) => {
 const sendOTP = async (email, otp, type = "verify") => {
 
     try {
-
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            throw new Error("Email credentials are not configured");
-        }
 
         if (!email || !otp) {
             throw new Error("Email and OTP are required");
@@ -182,13 +135,7 @@ const sendOTP = async (email, otp, type = "verify") => {
         console.error("OTP EMAIL ERROR:", error.message);
 
         throw error;
-
     }
-
 };
-
-/* =========================================
-   EXPORT FUNCTION
-========================================= */
 
 module.exports = sendOTP;
