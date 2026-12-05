@@ -1,13 +1,16 @@
+
 <%- include('partials/header') %>
+
 <section class="hero">
   <div class="hero-content">
     <h1>
-      Discover Your Next 
+      Discover Your Next
       <span>Favorite Book</span>
     </h1>
     <p>Premium collection of bestselling books at affordable prices.</p>
   </div>
 </section>
+
 <section class="book-section">
 
   <h2 class="section-title">
@@ -20,13 +23,18 @@
     </p>
   <% } %>
 
-  <div class="books-grid">
+  <div
+    class="books-grid"
+    id="booksGrid"
+    data-current-page="<%= currentPage %>"
+    data-total-pages="<%= totalPages %>"
+    data-search="<%= search || '' %>">
 
     <% if (books && books.length > 0) { %>
 
       <% books.forEach(book => { %>
 
-        <div class="book-card">
+        <div class="book-card" data-book-id="<%= book._id %>">
 
           <% if (book.price > 450) { %>
             <div class="ribbon">🔥 Bestseller</div>
@@ -35,16 +43,19 @@
           <% if (book.stock <= 0) { %>
             <div class="stock-badge">Out of Stock</div>
           <% } %>
+
           <div class="book-img">
             <a href="/book/<%= book._id %>">
-              <img 
-                src="<%= book.image || '/uploads/default.png' %>" 
+              <img
+                src="<%= book.image || '/uploads/default.png' %>"
                 alt="<%= book.title %>"
-                onerror="this.src='/uploads/default.png'">
+                loading="lazy"
+                onerror="this.onerror=null;this.src='/uploads/default.png'">
             </a>
           </div>
 
           <div class="book-info">
+
             <h3>
               <a href="/book/<%= book._id %>" class="book-link">
                 <%= book.title %>
@@ -56,10 +67,11 @@
             <div class="stars">⭐⭐⭐⭐☆</div>
 
             <p class="price">₹ <%= book.price %></p>
+
             <% if (user && book.stock > 0) { %>
 
-              <button 
-                class="btn-cart add-btn" 
+              <button
+                class="btn-cart add-btn"
                 data-id="<%= book._id %>">
                 Add to Cart
               </button>
@@ -85,77 +97,283 @@
 
   </div>
 
-  <% if (totalPages && totalPages > 1) { %>
+  <!-- INFINITE SCROLL LOADER -->
 
-    <div class="pagination">
+  <div id="scrollLoader" class="scroll-loader" hidden>
+    <div class="book-spinner"></div>
+    <p>Loading more books...</p>
+  </div>
 
-      <% for (let i = 1; i <= totalPages; i++) { %>
+  <!-- ERROR RETRY BUTTON -->
 
-        <a 
-          href="/?page=<%= i %><%= search ? '&search=' + encodeURIComponent(search) : '' %>"
-          class="<%= i === currentPage ? 'active' : '' %>">
-          <%= i %>
-        </a>
+  <div id="scrollError" class="scroll-error" hidden>
+    <p>Unable to load more books.</p>
+    <button id="retryBooks" type="button">
+      Try Again
+    </button>
+  </div>
 
-      <% } %>
+  <!-- ALL BOOKS LOADED -->
 
-    </div>
+  <div id="allBooksLoaded" class="all-books-loaded" hidden>
+    <span class="material-symbols-outlined">
+      check_circle
+    </span>
+    <p>You've explored all available books!</p>
+  </div>
 
-  <% } %>
+  <!-- SCROLL DETECTOR -->
+
+  <div id="scrollSentinel" aria-hidden="true"></div>
 
 </section>
 
 <script>
-document.addEventListener("DOMContentLoaded", function(){
+document.addEventListener("DOMContentLoaded", function () {
 
-  const buttons = document.querySelectorAll(".add-btn");
-  const cartBadge = document.querySelector(".cart-badge");
+  const grid = document.getElementById("booksGrid");
+  const loader = document.getElementById("scrollLoader");
+  const sentinel = document.getElementById("scrollSentinel");
+  const endMessage = document.getElementById("allBooksLoaded");
+  const errorBox = document.getElementById("scrollError");
+  const retryButton = document.getElementById("retryBooks");
 
-  buttons.forEach(btn => {
+  let currentPage = Number(grid.dataset.currentPage) || 1;
+  let totalPages = Number(grid.dataset.totalPages) || 0;
 
-    btn.addEventListener("click", async function(){
+  const search = grid.dataset.search || "";
 
-      const bookId = this.dataset.id;
+  let isLoading = false;
+  let hasError = false;
 
-      if(this.disabled) return;
-      this.disabled = true;
+  const loadedBooks = new Set(
+    Array.from(grid.querySelectorAll(".book-card"))
+      .map(card => card.dataset.bookId)
+  );
 
-      try {
+  /* ======================================
+     INFINITE SCROLLING
+  ====================================== */
 
-        const response = await fetch(`/cart/add/${bookId}`, {
+  async function loadMoreBooks() {
+
+    if (
+      isLoading ||
+      hasError ||
+      currentPage >= totalPages
+    ) {
+      return;
+    }
+
+    isLoading = true;
+    loader.hidden = false;
+    errorBox.hidden = true;
+
+    observer.unobserve(sentinel);
+
+    try {
+
+      const nextPage = currentPage + 1;
+
+      const params = new URLSearchParams();
+
+      params.set("page", nextPage);
+
+      if (search) {
+        params.set("search", search);
+      }
+
+      const response = await fetch(
+        "/?" + params.toString()
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to load books");
+      }
+
+      const html = await response.text();
+
+      const parser = new DOMParser();
+
+      const doc = parser.parseFromString(
+        html,
+        "text/html"
+      );
+
+      const nextGrid = doc.getElementById("booksGrid");
+
+      if (!nextGrid) {
+        throw new Error("Book grid not found");
+      }
+
+      const newCards = nextGrid.querySelectorAll(
+        ".book-card"
+      );
+
+      newCards.forEach(card => {
+
+        const bookId = card.dataset.bookId;
+
+        if (bookId && !loadedBooks.has(bookId)) {
+
+          loadedBooks.add(bookId);
+
+          grid.appendChild(
+            document.importNode(card, true)
+          );
+
+        }
+
+      });
+
+      currentPage = nextPage;
+
+      totalPages = Number(
+        nextGrid.dataset.totalPages
+      ) || 0;
+
+      if (currentPage >= totalPages) {
+
+        observer.disconnect();
+
+        if (loadedBooks.size > 0) {
+          endMessage.hidden = false;
+        }
+
+      }
+
+    } catch (error) {
+
+      console.error("Infinite Scroll Error:", error);
+
+      hasError = true;
+      errorBox.hidden = false;
+
+    } finally {
+
+      isLoading = false;
+      loader.hidden = true;
+
+      if (!hasError && currentPage < totalPages) {
+        observer.observe(sentinel);
+      }
+
+    }
+
+  }
+
+  /* ======================================
+     AUTOMATIC SCROLL DETECTOR
+  ====================================== */
+
+  const observer = new IntersectionObserver(
+    entries => {
+
+      if (entries[0].isIntersecting) {
+        loadMoreBooks();
+      }
+
+    },
+    {
+      root: null,
+      rootMargin: "300px",
+      threshold: 0
+    }
+  );
+
+  if (currentPage < totalPages) {
+
+    observer.observe(sentinel);
+
+  } else if (loadedBooks.size > 0) {
+
+    endMessage.hidden = false;
+
+  }
+
+  retryButton.addEventListener("click", () => {
+
+    hasError = false;
+    errorBox.hidden = true;
+
+    loadMoreBooks();
+
+  });
+
+  /* ======================================
+     ADD TO CART
+     SUPPORTS NEWLY LOADED BOOKS
+  ====================================== */
+
+  grid.addEventListener("click", async function (event) {
+
+    const btn = event.target.closest(".add-btn");
+
+    if (!btn || btn.disabled) {
+      return;
+    }
+
+    const bookId = btn.dataset.id;
+
+    btn.disabled = true;
+    btn.innerText = "Adding...";
+
+    try {
+
+      const response = await fetch(
+        `/cart/add/${bookId}`,
+        {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           }
-        });
-
-        const data = await response.json();
-
-        if(!data.success){
-          window.location.href = "/auth/login";
-          return;
         }
+      );
 
-        if(cartBadge){
-          cartBadge.innerText = data.cartCount;
-        }
+      if (response.status === 401) {
 
-      } catch(err){
-        console.log("Cart Error:", err);
-        this.disabled = false;
+        window.location.href = "/auth/login";
         return;
+
       }
 
-      this.innerText = "✔ Added";
-      this.style.background = "#28a745";
+      if (!response.ok) {
+        throw new Error("Cart request failed");
+      }
 
-      setTimeout(()=>{
-        this.innerText = "Add to Cart";
-        this.style.background = "";
-        this.disabled = false;
-      },1000);
+      const data = await response.json();
 
-    });
+      if (!data.success) {
+        throw new Error("Unable to add book");
+      }
+
+      const cartBadge = document.querySelector(
+        ".cart-badge"
+      );
+
+      if (cartBadge) {
+        cartBadge.innerText = data.cartCount;
+      }
+
+      btn.innerText = "✔ Added";
+      btn.style.background = "#28a745";
+
+      setTimeout(() => {
+
+        btn.innerText = "Add to Cart";
+        btn.style.background = "";
+        btn.disabled = false;
+
+      }, 1000);
+
+    } catch (error) {
+
+      console.error("Cart Error:", error);
+
+      btn.innerText = "Try Again";
+      btn.disabled = false;
+
+    }
 
   });
 
