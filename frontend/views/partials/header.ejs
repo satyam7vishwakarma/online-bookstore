@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +10,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -17,26 +18,49 @@
 <body>
 
 <nav class="navbar">
+
+  <!-- LOGO -->
   <div class="nav-left">
     <a href="/" class="logo">
       <span class="material-symbols-outlined">menu_book</span>
       <span>BookStore</span>
     </a>
   </div>
+
+  <!-- MOBILE HAMBURGER BUTTON -->
+  <button
+    type="button"
+    class="mobile-menu-btn"
+    id="mobileMenuBtn"
+    aria-label="Open navigation menu"
+    aria-controls="navRight"
+    aria-expanded="false">
+
+    <span class="material-symbols-outlined" id="menuIcon">
+      menu
+    </span>
+
+  </button>
+
+  <!-- SEARCH BAR -->
   <div class="nav-center">
     <form action="/" method="GET" class="search-form">
-      <input 
-        type="text" 
-        name="search" 
+
+      <input
+        type="text"
+        name="search"
         placeholder="Search books..."
         value="<%= typeof search !== 'undefined' ? search : '' %>">
-      <button type="submit">
+
+      <button type="submit" aria-label="Search books">
         <span class="material-symbols-outlined">search</span>
       </button>
+
     </form>
   </div>
 
-  <div class="nav-right">
+  <!-- NAVIGATION MENU -->
+  <div class="nav-right" id="navRight">
 
     <a href="/" class="nav-link">
       <span class="material-symbols-outlined">home</span>
@@ -48,6 +72,7 @@
       <a href="/cart" class="nav-link cart-icon">
         <span class="material-symbols-outlined">shopping_cart</span>
         Cart
+
         <span class="cart-badge">
           <%= typeof cartCount !== 'undefined' ? cartCount : 0 %>
         </span>
@@ -60,23 +85,30 @@
 
       <a href="/user/profile" class="nav-link profile-btn">
         <span class="material-symbols-outlined">account_circle</span>
+
         <span class="profile-name">
           <%= user.name ? user.name.split(" ")[0] : "User" %>
         </span>
       </a>
 
       <% if (typeof isProfilePage !== "undefined" && isProfilePage) { %>
+
         <% if (user.role === "admin") { %>
+
           <a href="/admin" class="nav-link admin-btn">
             <span class="material-symbols-outlined">admin_panel_settings</span>
             Admin
           </a>
+
         <% } %>
+
       <% } else { %>
+
         <a href="/auth/logout" class="nav-link">
           <span class="material-symbols-outlined">logout</span>
           Logout
         </a>
+
       <% } %>
 
     <% } else { %>
@@ -96,6 +128,57 @@
   </div>
 
 </nav>
+
+<!-- MOBILE MENU SCRIPT -->
+<script>
+  (() => {
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    const navRight = document.getElementById("navRight");
+    const menuIcon = document.getElementById("menuIcon");
+
+    function setMenu(open) {
+      navRight.classList.toggle("mobile-active", open);
+      menuIcon.textContent = open ? "close" : "menu";
+
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute(
+        "aria-label",
+        open ? "Close navigation menu" : "Open navigation menu"
+      );
+    }
+
+    menuBtn.addEventListener("click", () => {
+      setMenu(!navRight.classList.contains("mobile-active"));
+    });
+
+    navRight.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => setMenu(false));
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        !navRight.contains(event.target) &&
+        !menuBtn.contains(event.target)
+      ) {
+        setMenu(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" &&
+          navRight.classList.contains("mobile-active")) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 992) {
+        setMenu(false);
+      }
+    });
+  })();
+</script>
 
 <main class="main-content">
 
