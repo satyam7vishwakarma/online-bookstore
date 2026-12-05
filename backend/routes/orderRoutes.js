@@ -49,30 +49,91 @@ router.get("/checkout", isAuth, async (req, res) => {
 /* =========================================
    📍 REVERSE GEOCODE (NO CORS)
 ========================================= */
-router.post("/reverse-geocode", async (req, res) => {
+
+/* =========================================
+   📍 REVERSE GEOCODE - UPDATED
+========================================= */
+
+router.post("/reverse-geocode", isAuth, async (req, res) => {
   try {
 
     const { lat, lng } = req.body;
 
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`
-    );
+    if (
+      typeof lat !== "number" ||
+      typeof lng !== "number" ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lng) > 180
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid location coordinates"
+      });
+    }
+
+    const url =
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=en`;
+
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "OnlineBookstore/1.0 (https://online-bookstore-h4v8.onrender.com)",
+        "Accept": "application/json"
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+
+    console.log("GEOCODING STATUS:", response.status);
+
+    if (!response.ok) {
+      throw new Error(
+        `Location API error: ${response.status}`
+      );
+    }
 
     const data = await response.json();
-    const addr = data.address || {};
 
-    res.json({
+    if (data.error || !data.address) {
+      return res.status(404).json({
+        success: false,
+        message: "Address not found"
+      });
+    }
+
+    const addr = data.address;
+
+    return res.json({
       success: true,
+
       address: data.display_name || "",
-      city: addr.city || addr.town || addr.village || "",
+
+      city:
+        addr.city ||
+        addr.town ||
+        addr.village ||
+        addr.municipality ||
+        addr.suburb ||
+        addr.county ||
+        "",
+
       state: addr.state || "",
+
       pincode: addr.postcode || ""
     });
 
   } catch (err) {
-    res.json({ success: false });
+
+    console.error("REVERSE GEOCODE ERROR:", err.message);
+
+    return res.status(502).json({
+      success: false,
+      message: "Unable to fetch address. Please try again."
+    });
+
   }
 });
+
 
 
 /* =========================================

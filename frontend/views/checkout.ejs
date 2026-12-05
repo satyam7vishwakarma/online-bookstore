@@ -195,40 +195,109 @@ document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
 }
 
 
-locationBtn.onclick = function(){
+locationBtn.onclick = function () {
 
-if(!navigator.geolocation){
-alert("Geolocation not supported");
-return;
-}
+    console.log("Location button clicked");
 
-navigator.geolocation.getCurrentPosition(async function(pos){
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported");
+        return;
+    }
 
-try{
-const res = await fetch("/order/reverse-geocode",{
-method:"POST",
-headers:{ "Content-Type":"application/json" },
-body: JSON.stringify({
-lat:pos.coords.latitude,
-lng:pos.coords.longitude
-})
-});
+    locationBtn.disabled = true;
+    locationBtn.innerText = "📍 Getting your location...";
 
-const data = await res.json();
+    function resetButton() {
+        locationBtn.disabled = false;
+        locationBtn.innerText = "📍 Use My Live Location";
+    }
 
-if(data.success){
-addressLine.value = data.address;
-city.value = data.city;
-state.value = data.state;
-pincode.value = data.pincode;
-}
-}catch{
-alert("Location fetch failed");
-}
+    navigator.geolocation.getCurrentPosition(
 
-});
+        async function (pos) {
+
+            console.log("GPS location received");
+
+            try {
+
+                const res = await fetch("/order/reverse-geocode", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude
+                    })
+                });
+
+                console.log("API Status:", res.status);
+
+                if (!res.ok) {
+                    throw new Error("Server error: " + res.status);
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+
+                    addressLine.value = data.address || "";
+                    city.value = data.city || "";
+                    state.value = data.state || "";
+                    pincode.value = data.pincode || "";
+
+                    alert("✅ Location fetched successfully!");
+
+                } else {
+
+                    throw new Error(
+                        data.message || "Address not found"
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error("Location API Error:", error);
+                alert("Location fetch failed: " + error.message);
+
+            } finally {
+
+                resetButton();
+
+            }
+
+        },
+
+        function (error) {
+
+            console.error("GPS Error:", error.code, error.message);
+
+            if (error.code === 1) {
+                alert("Please allow location permission.");
+            } else if (error.code === 2) {
+                alert("Location unavailable. Turn on device location.");
+            } else if (error.code === 3) {
+                alert("Location request timed out. Try again.");
+            } else {
+                alert("Unable to get location.");
+            }
+
+            resetButton();
+
+        },
+
+        {
+            enableHighAccuracy: false,
+            timeout: 20000,
+            maximumAge: 0
+        }
+
+    );
 
 };
+
+
 
 async function confirmPayment(type){
 
