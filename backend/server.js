@@ -20,11 +20,17 @@ const app = express();
    ENVIRONMENT CHECK
 ========================================= */
 
-const requiredEnv = ["MONGO_URI", "JWT_SECRET", "SESSION_SECRET"];
+const requiredEnv = [
+    "MONGO_URI",
+    "JWT_SECRET",
+    "SESSION_SECRET"
+];
 
 for (const key of requiredEnv) {
     if (!process.env[key]) {
-        throw new Error(`${key} is missing in environment variables`);
+        throw new Error(
+            `${key} is missing in environment variables`
+        );
     }
 }
 
@@ -113,28 +119,6 @@ app.use(flash());
    RATE LIMIT
 ========================================= */
 
-/*if (process.env.NODE_ENV === "production") {
-
-    const generalLimiter = rateLimit({
-        windowMs: 15 * 60 * 1000,
-        max: 1000,
-        message: "Too many requests. Please try again later."
-    });
-
-    app.use(generalLimiter);
-
-    const authLimiter = rateLimit({
-        windowMs: 15 * 60 * 1000,
-        max: 20,
-        message: "Too many login attempts. Try again later."
-    });
-
-    app.use("/auth", authLimiter);
-}/* =========================================
-/* =========================================
-   RATE LIMIT
-========================================= */
-
 if (process.env.NODE_ENV === "production") {
 
     // General website limiter
@@ -157,11 +141,15 @@ if (process.env.NODE_ENV === "production") {
 
     app.use("/auth", (req, res, next) => {
 
-        if (req.method === "POST" && req.path === "/login") {
+        if (
+            req.method === "POST" &&
+            req.path === "/login"
+        ) {
             return loginLimiter(req, res, next);
         }
 
         next();
+
     });
 
 }
@@ -175,8 +163,10 @@ app.use((req, res, next) => {
     const token = req.cookies.token;
 
     if (!token) {
+
         req.user = null;
         res.locals.user = null;
+
         return next();
     }
 
@@ -196,9 +186,11 @@ app.use((req, res, next) => {
 
         req.user = null;
         res.locals.user = null;
+
     }
 
     next();
+
 });
 
 /* =========================================
@@ -211,6 +203,7 @@ app.use((req, res, next) => {
     res.locals.error = req.flash("error");
 
     next();
+
 });
 
 /* =========================================
@@ -234,20 +227,50 @@ app.use(async (req, res, next) => {
         } else {
 
             res.locals.cartCount = 0;
+
         }
 
     } catch (error) {
 
-        console.error("Cart count error:", error.message);
+        console.error(
+            "Cart count error:",
+            error.message
+        );
 
         res.locals.cartCount = 0;
+
     }
 
     next();
+
 });
 
 /* =========================================
-   ROUTES
+   PRIVACY POLICY PAGE
+========================================= */
+
+app.get("/privacy-policy", (req, res) => {
+
+    res.render("privacy", {
+        title: "Privacy Policy | Online Bookstore"
+    });
+
+});
+
+/* =========================================
+   TERMS AND CONDITIONS PAGE
+========================================= */
+
+app.get("/terms", (req, res) => {
+
+    res.render("terms", {
+        title: "Terms & Conditions | Online Bookstore"
+    });
+
+});
+
+/* =========================================
+   MAIN WEBSITE ROUTES
 ========================================= */
 
 app.use("/", require("./routes/bookRoutes"));
@@ -323,10 +346,15 @@ const startServer = async () => {
 
     } catch (error) {
 
-        console.error("SERVER START ERROR:", error);
+        console.error(
+            "SERVER START ERROR:",
+            error
+        );
 
         process.exit(1);
+
     }
+
 };
 
 startServer();

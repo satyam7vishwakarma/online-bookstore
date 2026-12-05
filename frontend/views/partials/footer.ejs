@@ -1,50 +1,175 @@
-</main>
-<footer class="footer">
-  <div class="footer-container">
-    <div class="footer-left">
-      <h3>📚 Online Bookstore</h3>
-      <p>
-        Your one-stop destination for buying books online.
-        Secure payments, fast delivery & best prices.
-      </p>
-    </div>
-    <div class="footer-links">
-      <h4>Quick Links</h4>
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/about">About</a></li>
-        <li><a href="/contact">Contact Us</a></li>
 
-        <% if (user) { %>
-        <% } %>
-      </ul>
+</main>
+
+<footer class="footer">
+
+  <div class="footer-container">
+
+    <!-- BOOKSTORE INFORMATION -->
+    <div class="footer-left">
+
+      <h3>📚 Online Bookstore</h3>
+
+      <p>
+        Your one-stop destination for exploring books online.
+        Discover your favourite books at great prices.
+      </p>
+
     </div>
+
+
+    <!-- QUICK LINKS -->
+    <div class="footer-links">
+
+      <h4>Quick Links</h4>
+
+      <ul>
+
+        <li>
+          <a href="/">Home</a>
+        </li>
+
+        <li>
+          <a href="/about">About</a>
+        </li>
+
+        <li>
+          <a href="/contact">Contact Us</a>
+        </li>
+
+        <li>
+          <a href="/privacy-policy">Privacy Policy</a>
+        </li>
+
+        <li>
+          <a href="/terms">Terms &amp; Conditions</a>
+        </li>
+
+      </ul>
+
+    </div>
+
+
+    <!-- CONTACT INFORMATION -->
     <div class="footer-contact">
+
       <h4>Contact</h4>
-      <p>Email:   <a href="mailto:support@onlinebookstore.com">support@onlinebookstore.com</a></p>
-      <p>Phone:  <a href="tel:+917991368519">+91 7991368519</a></p>
+
+      <p>
+        Email:
+        <a href="mailto:support@onlinebookstore.com">
+          support@onlinebookstore.com
+        </a>
+      </p>
+
+      <p>
+        Phone:
+        <a href="tel:+917991368519">
+          +91 7991368519
+        </a>
+      </p>
+
       <p>Mumbai, India</p>
 
+
+      <!-- SOCIAL MEDIA ICONS -->
       <div class="social-icons">
-        <a href="#"><i class="fab fa-facebook-f"></i></a>
-        <a href="#"><i class="fab fa-instagram"></i></a>
-        <a href="#"><i class="fab fa-twitter"></i></a>
+
+        <a href="#" aria-label="Facebook">
+          <i class="fab fa-facebook-f"></i>
+        </a>
+
+        <a href="#" aria-label="Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+
+        <a href="#" aria-label="Twitter">
+          <i class="fab fa-twitter"></i>
+        </a>
+
       </div>
+
     </div>
 
   </div>
 
+
+  <!-- FOOTER BOTTOM -->
   <div class="footer-bottom">
-    © <%= new Date().getFullYear() %> Online Bookstore | All Rights Reserved
+
+    <p>
+      © <%= new Date().getFullYear() %>
+      Online Bookstore | All Rights Reserved
+    </p>
+
+    <div class="footer-legal-links">
+
+      <a href="/privacy-policy">
+        Privacy Policy
+      </a>
+
+      <span>|</span>
+
+      <a href="/terms">
+        Terms &amp; Conditions
+      </a>
+
+    </div>
+
   </div>
+
 </footer>
-<link rel="stylesheet"
+
+
+<!-- LEGAL LINKS CSS -->
+<style>
+
+  .footer-legal-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+
+  .footer-legal-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: 0.3s ease;
+  }
+
+  .footer-legal-links a:hover {
+    color: #818cf8;
+    text-decoration: underline;
+  }
+
+  .footer-legal-links span {
+    opacity: 0.5;
+  }
+
+  @media (max-width: 600px) {
+
+    .footer-legal-links {
+      gap: 10px;
+      font-size: 13px;
+    }
+
+  }
+
+</style>
+
+
+<!-- FONT AWESOME -->
+<link
+  rel="stylesheet"
   href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
 />
 
+
+<!-- MAIN JAVASCRIPT -->
 <script src="/js/script.js"></script>
 
-
 </body>
-
 </html>
